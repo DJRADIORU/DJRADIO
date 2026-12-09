@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -180,39 +180,6 @@
         font-size: 14px; transition: .2s;
     }
     #vk-btn:hover { background: #d42a1e; color: #fff; }
-    /* Кнопки Поделиться */
-    #share-row {
-        display: flex; justify-content: center; align-items: center;
-        flex-wrap: wrap; gap: 8px; margin: 8px auto 4px; max-width: 560px;
-    }
-    .share-btn {
-        display: inline-block; padding: 8px 16px;
-        border: 1.5px solid #d42a1e; border-radius: 999px;
-        background: #fff; color: #d42a1e; font-weight: bold;
-        letter-spacing: .04em; text-decoration: none;
-        font-size: 13px; transition: .2s; cursor: pointer;
-        font-family: inherit; line-height: 1.2;
-    }
-    .share-btn:hover { background: #d42a1e; color: #fff; }
-    .share-copy:active { transform: scale(.96); }
-
-    /* Всплывающее подтверждение копирования */
-    #copy-toast {
-        position: fixed; left: 50%; bottom: 90px;
-        transform: translateX(-50%) translateY(12px);
-        background: #2a2a2e; color: #fff; font-size: 13px; font-weight: bold;
-        padding: 9px 18px; border-radius: 999px;
-        opacity: 0; pointer-events: none; transition: .25s; z-index: 10001;
-        letter-spacing: .04em;
-    }
-    #copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    @media (max-width: 600px) {
-        #share-row { gap: 6px; }
-        .share-btn { padding: 10px 14px; font-size: 13px; min-height: 40px; }
-        #copy-toast { bottom: 160px; }
-    }
-
 
     /* Погодная строка сверху */
     #wx-ticker {
@@ -303,54 +270,85 @@
         #side-row .side-img{position:static;transform:none;display:block;width:150px;height:150px;}
     }
 
-    /* ===== Слоган-огонь ===== */
-    #flame-slogan {
+    /* ===== ПЛАМЕННЫЙ СЛОГАН ===== */
+    #slogan {
         text-align: center;
+        padding: 18px 10px 46px;
+        margin-top: 26px;
         font-weight: bold;
-        font-size: 22px;
-        letter-spacing: .03em;
-        padding: 26px 10px 12px;
-        color: #d42a1e;
-        animation: flame-glow 1.2s ease-in-out infinite alternate;
+        font-size: 24px;
+        letter-spacing: .04em;
+        background: linear-gradient(90deg, #b00000, #ff3d00, #ffae00, #ffe066, #ffae00, #ff3d00, #b00000);
+        background-size: 300% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: flame 4s linear infinite;
+        filter: drop-shadow(0 0 6px rgba(255,80,0,.55));
     }
-    @supports (-webkit-background-clip: text) or (background-clip: text) {
-        #flame-slogan {
-            background: linear-gradient(to top, #fff6b0 0%, #ffd200 22%, #ff7a00 55%, #e62000 90%);
-            background-size: 100% 260%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            -webkit-text-fill-color: transparent;
-            animation: flame-glow 1.2s ease-in-out infinite alternate,
-                       flame-rise 2.6s ease-in-out infinite alternate;
-        }
+    @keyframes flame {
+        0%   { background-position: 0% 50%; }
+        100% { background-position: 300% 50%; }
     }
-    @keyframes flame-glow {
-        from { filter: drop-shadow(0 0 3px rgba(255,110,0,.6)) drop-shadow(0 0 9px rgba(255,180,40,.35)); }
-        to   { filter: drop-shadow(0 0 7px rgba(255,120,0,.95)) drop-shadow(0 0 16px rgba(255,214,64,.65)); }
-    }
-    @keyframes flame-rise {
-        from { background-position: 0% 12%; }
-        to   { background-position: 0% 88%; }
+    @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+        #slogan { background: none; -webkit-text-fill-color: initial; color: #d42a1e; }
     }
 
-    /* ===== Мобильная раскладка строки настроения ===== */
+    /* ===== КНОПКИ ПОДЕЛИТЬСЯ ===== */
+    #share-row {
+        display: flex; justify-content: center; align-items: center;
+        flex-wrap: wrap; gap: 10px; margin: 14px auto 0; padding: 0 10px;
+    }
+    .share-btn {
+        display: inline-block; padding: 9px 18px; border-radius: 20px;
+        border: 1px solid #d42a1e; background: #fff; color: #d42a1e;
+        font-size: 14px; font-weight: bold; cursor: pointer; text-decoration: none;
+        transition: background .2s, color .2s, transform .15s;
+    }
+    .share-btn:hover { background: #d42a1e; color: #fff; transform: scale(1.05); }
+    #share-copied {
+        position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%);
+        background: #3a8a4e; color: #fff; padding: 8px 16px; border-radius: 18px;
+        font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .3s;
+        z-index: 10002;
+    }
+    #share-copied.show { opacity: 1; }
+
+    /* ===== НАВИГАЦИЯ САЙТА ===== */
+    #site-nav {
+        display: flex; justify-content: center; flex-wrap: wrap;
+        gap: 10px; margin: 14px auto 0; padding: 0 10px;
+    }
+    .nav-btn {
+        display: inline-block; padding: 9px 22px; border-radius: 20px;
+        background: #d42a1e; color: #fff; font-size: 14px; font-weight: bold;
+        text-decoration: none; transition: opacity .2s, transform .15s;
+    }
+    .nav-btn:hover { opacity: .85; transform: scale(1.05); }
+
+    /* ===== МОБИЛЬНАЯ РАСКЛАДКА ===== */
     @media (max-width: 600px) {
-        body { padding-bottom: 150px; }
-        #ticker-wrap { height: auto; flex-wrap: wrap; padding: 2px 6px 6px; }
-        #ticker-label { display: none; }
-        #ticker-window { flex: 1 1 100%; order: 1; }
-        #mood-btns { flex: 1 1 100%; order: 2; justify-content: center;
-                     flex-wrap: wrap; gap: 10px; padding: 6px 0 2px; }
-        #mood-total { flex: 1 1 100%; order: 3; border-left: none;
-                      border-top: 1px solid #e4e4e8; max-width: none;
-                      padding: 4px 6px 0; text-align: center; }
-        .mood-btn { font-size: 22px; padding: 8px 12px; }
+        #ticker-wrap {
+            flex-wrap: wrap; height: auto; padding-bottom: 4px;
+        }
+        #ticker-window {
+            flex: 1 1 100%; order: 1;
+            border-bottom: 1px solid #e4e4e8; margin-bottom: 4px;
+        }
+        #mood-total {
+            flex: 1 1 auto; order: 2; border-left: none;
+            max-width: none; text-align: left;
+        }
+        #mood-btns {
+            order: 3; flex: 1 1 100%;
+            justify-content: center; gap: 8px; padding: 4px 8px 6px;
+        }
+        .mood-btn {
+            padding: 12px 14px; font-size: 26px; border-radius: 10px;
+        }
+        #slogan { font-size: 18px; padding: 14px 8px 42px; }
     }
 </style>
-</head>
-<body>
-<!-- Yandex.Metrika counter -->
 <script type="text/javascript">
     (function(m,e,t,r,i,k,a){
         m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -362,8 +360,8 @@
     ym(114975402, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/114975402" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-<!-- /Yandex.Metrika counter -->
-
+</head>
+<body>
 
 <!-- Погодная строка сверху -->
 <div id="wx-ticker">
@@ -436,22 +434,28 @@
     </div>
 
     <div id="vk-btn-wrap">
-        <a id="vk-btn" href="https://vk.ru/djradio" target="_blank" rel="noopener">Мы в ВКонтакте</a>
+        <a id="vk-btn" href="https://vk.ru/djradioru" target="_blank" rel="noopener">Мы в ВКонтакте</a>
     </div>
 
+    <div id="share-row">
+        <button class="share-btn" id="sh-vk">ВКонтакте</button>
+        <button class="share-btn" id="sh-max">МАКС</button>
+        <button class="share-btn" id="sh-tg">Telegram</button>
+        <button class="share-btn" id="sh-wa">WhatsApp</button>
+        <button class="share-btn" id="sh-copy">Скопировать ссылку</button>
+    </div>
+    <div id="share-copied">Скопировано!</div>
 
-<div id="share-row">
-    <a class="share-btn" id="sh-vk" href="#" target="_blank" rel="noopener">ВКонтакте</a>
-    <a class="share-btn" id="sh-max" href="#" target="_blank" rel="noopener">МАКС</a>
-    <a class="share-btn" id="sh-tg" href="#" target="_blank" rel="noopener">Telegram</a>
-    <a class="share-btn" id="sh-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
-    <button class="share-btn share-copy" id="sh-copy" type="button">Скопировать ссылку</button>
+    <div id="site-nav">
+        <a class="nav-btn" href="o-nas.html">О нас</a>
+        <a class="nav-btn" href="https://vk.ru/djradioru" target="_blank" rel="noopener">Форум</a>
+        <a class="nav-btn" href="https://vk.me/djradioru" target="_blank" rel="noopener">Чат</a>
+    </div>
+
 </div>
-<div id="copy-toast">Скопировано!</div>
+<!-- Пламенный слоган -->
+<div id="slogan">DJRADIO ® — с нами ты обретаешь смысл</div>
 
-<div id="flame-slogan">DJRADIO &reg; &mdash; с нами ты обретаешь смысл.</div>
-
-</div>
 <!-- Строка настроения внизу -->
 <div id="ticker-wrap">
     <div id="ticker-label">ВСЕЛЕННАЯ</div>
@@ -465,10 +469,9 @@
         <button class="mood-btn" data-e="❄️" title="Морозно">❄️</button>
         <button class="mood-btn" data-e="🎉" title="Праздник">🎉</button>
         <button class="mood-btn" data-e="❤️" title="Люблю">❤️</button>
-        <button class="mood-btn" data-e="👏" title="Браво">👏</button>
+        <button class="mood-btn" data-e="👏" title="Аплодисменты">👏</button>
         <button class="mood-btn" data-e="🎧" title="Музыка">🎧</button>
         <button class="mood-btn" data-e="💃" title="Танцую">💃</button>
-    
     </div>
 </div>
 
@@ -1040,49 +1043,51 @@ function moonInfo(){
 
 
 <script>
+/* ===== ПОДЕЛИТЬСЯ ===== */
 (function(){
-  var TITLE = 'DJ RADIO RUSSIA — слушай прямой эфир';
-
-  function curUrl(){ return location.href; }
-
-  function setShare(){
-    var u = encodeURIComponent(curUrl());
-    var t = encodeURIComponent(TITLE);
-    var vk = document.getElementById('sh-vk');
-    var mx = document.getElementById('sh-max');
-    var tg = document.getElementById('sh-tg');
-    var wa = document.getElementById('sh-wa');
-    if (vk) vk.href = 'https://vk.com/share.php?url=' + u + '&title=' + t;
-    if (mx) mx.href = 'https://max.ru/:share?text=' + encodeURIComponent(TITLE + ' — ' + curUrl());
-    if (tg) tg.href = 'https://t.me/share/url?url=' + u + '&text=' + t;
-    if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(TITLE + ' — ' + curUrl());
-  }
-  setShare();
-
-  var toast = document.getElementById('copy-toast');
-  function showToast(){
-    toast.classList.add('show');
-    setTimeout(function(){ toast.classList.remove('show'); }, 1800);
-  }
-  function fallbackCopy(link){
+  function pageUrl(){ return location.href.split('#')[0]; }
+  function pageTitle(){ return 'DJ RADIO RUSSIA — с нами ты обретаешь смысл'; }
+  function openU(u){ window.open(u, '_blank', 'noopener'); }
+  var bV = document.getElementById('sh-vk'),
+      bM = document.getElementById('sh-max'),
+      bT = document.getElementById('sh-tg'),
+      bW = document.getElementById('sh-wa'),
+      bC = document.getElementById('sh-copy'),
+      pop = document.getElementById('share-copied');
+  if (bV) bV.addEventListener('click', function(){
+    openU('https://vk.com/share.php?url=' + encodeURIComponent(pageUrl()) + '&title=' + encodeURIComponent(pageTitle()));
+  });
+  if (bM) bM.addEventListener('click', function(){
+    openU('https://max.ru/:share?text=' + encodeURIComponent(pageTitle() + ' ' + pageUrl()));
+  });
+  if (bT) bT.addEventListener('click', function(){
+    var t = document.body.clientWidth < 600;
+    openU(t
+      ? 'https://t.me/share/url?url=' + encodeURIComponent(pageUrl()) + '&text=' + encodeURIComponent(pageTitle())
+      : 'https://t.me/share/url?url=' + encodeURIComponent(pageUrl()) + '&text=' + encodeURIComponent(pageTitle()));
+  });
+  if (bW) bW.addEventListener('click', function(){
+    openU('https://wa.me/?text=' + encodeURIComponent(pageTitle() + ' ' + pageUrl()));
+  });
+  if (bC) bC.addEventListener('click', function(){
+    var u = pageUrl();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(u).then(showPop, function(){ fallbackCopy(u); showPop(); });
+    } else { fallbackCopy(u); showPop(); }
+  });
+  function fallbackCopy(u){
     var ta = document.createElement('textarea');
-    ta.value = link;
-    ta.style.position = 'fixed'; ta.style.left = '-9999px';
-    document.body.appendChild(ta);
-    ta.select();
+    ta.value = u; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy'); } catch(e){}
     ta.remove();
-    showToast();
   }
-  var copyBtn = document.getElementById('sh-copy');
-  copyBtn.addEventListener('click', function(){
-    var link = curUrl();
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link); });
-    } else {
-      fallbackCopy(link);
-    }
-  });
+  var popT;
+  function showPop(){
+    pop.classList.add('show');
+    clearTimeout(popT);
+    popT = setTimeout(function(){ pop.classList.remove('show'); }, 2000);
+  }
 })();
 </script>
 
