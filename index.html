@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -180,6 +180,39 @@
         font-size: 14px; transition: .2s;
     }
     #vk-btn:hover { background: #d42a1e; color: #fff; }
+    /* Кнопки Поделиться */
+    #share-row {
+        display: flex; justify-content: center; align-items: center;
+        flex-wrap: wrap; gap: 8px; margin: 8px auto 4px; max-width: 560px;
+    }
+    .share-btn {
+        display: inline-block; padding: 8px 16px;
+        border: 1.5px solid #d42a1e; border-radius: 999px;
+        background: #fff; color: #d42a1e; font-weight: bold;
+        letter-spacing: .04em; text-decoration: none;
+        font-size: 13px; transition: .2s; cursor: pointer;
+        font-family: inherit; line-height: 1.2;
+    }
+    .share-btn:hover { background: #d42a1e; color: #fff; }
+    .share-copy:active { transform: scale(.96); }
+
+    /* Всплывающее подтверждение копирования */
+    #copy-toast {
+        position: fixed; left: 50%; bottom: 90px;
+        transform: translateX(-50%) translateY(12px);
+        background: #2a2a2e; color: #fff; font-size: 13px; font-weight: bold;
+        padding: 9px 18px; border-radius: 999px;
+        opacity: 0; pointer-events: none; transition: .25s; z-index: 10001;
+        letter-spacing: .04em;
+    }
+    #copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 600px) {
+        #share-row { gap: 6px; }
+        .share-btn { padding: 10px 14px; font-size: 13px; min-height: 40px; }
+        #copy-toast { bottom: 160px; }
+    }
+
 
     /* Погодная строка сверху */
     #wx-ticker {
@@ -201,42 +234,6 @@
     @keyframes wx-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 
     /* Строка настроения внизу */
-    
-    /* ===== Пламенный слоган ===== */
-    .fire-slogan {
-        text-align: center; font-weight: bold; letter-spacing: .06em;
-        font-size: 20px; padding: 26px 10px 34px; color: #d42a1e;
-    }
-    @supports (-webkit-background-clip: text) or (background-clip: text) {
-        .fire-slogan {
-            background: linear-gradient(90deg, #d42a1e 0%, #ff6a00 25%, #ffc400 50%, #ff6a00 75%, #d42a1e 100%);
-            background-size: 300% 100%;
-            -webkit-background-clip: text; background-clip: text;
-            -webkit-text-fill-color: transparent; color: transparent;
-            animation: fire-run 3.5s linear infinite;
-            text-shadow: none;
-            filter: drop-shadow(0 0 8px rgba(255,120,0,.45));
-        }
-    }
-    @keyframes fire-run {
-        0%   { background-position: 0% 50%; }
-        100% { background-position: 300% 50%; }
-    }
-
-    
-    /* ===== Кнопки «Поделиться» ===== */
-    #share-wrap {
-        display: flex; flex-wrap: wrap; justify-content: center;
-        gap: 10px; margin: 14px auto 0; max-width: 560px;
-    }
-    .share-btn {
-        display: inline-block; padding: 10px 18px; border-radius: 999px;
-        border: 1px solid #e0aa6a; background: #fff; color: #c96a1e;
-        font-weight: bold; font-size: 14px; text-decoration: none; cursor: pointer;
-        transition: transform .15s, border-color .15s;
-    }
-    .share-btn:hover { transform: scale(1.05); border-color: #d42a1e; color: #d42a1e; }
-
     #ticker-wrap {
         position: fixed; bottom: 0; left: 0; right: 0; height: 36px;
         z-index: 9999; display: flex; align-items: center;
@@ -271,22 +268,6 @@
         transition: transform .15s;
     }
     .mood-btn:hover { transform: scale(1.2); border-color: #d42a1e; }
-    /* ===== Мобильная раскладка бара настроения ===== */
-    @media (max-width: 600px) {
-        body { padding-bottom: 150px; }
-        #ticker-wrap {
-            flex-wrap: wrap; height: auto;
-            padding: 4px 0 8px; gap: 4px;
-        }
-        #ticker-label { width: 100%; justify-content: center; border-right: none; padding: 2px 0; }
-        #ticker-window { width: 100%; flex: 0 0 auto; }
-        #mood-total { width: 100%; text-align: center; border-left: none; max-width: none; }
-        #mood-btns { width: 100%; justify-content: center; flex-wrap: wrap; gap: 10px; padding: 0 10px; }
-        .mood-btn {
-            font-size: 26px; padding: 10px 16px; border-radius: 12px;
-        }
-    }
-
 
     /* Искры фейерверка */
     .spark {
@@ -321,7 +302,54 @@
         #side-row{display:flex;justify-content:center;gap:12px;margin:10px auto 14px;}
         #side-row .side-img{position:static;transform:none;display:block;width:150px;height:150px;}
     }
+
+    /* ===== Слоган-огонь ===== */
+    #flame-slogan {
+        text-align: center;
+        font-weight: bold;
+        font-size: 22px;
+        letter-spacing: .03em;
+        padding: 26px 10px 12px;
+        color: #d42a1e;
+        animation: flame-glow 1.2s ease-in-out infinite alternate;
+    }
+    @supports (-webkit-background-clip: text) or (background-clip: text) {
+        #flame-slogan {
+            background: linear-gradient(to top, #fff6b0 0%, #ffd200 22%, #ff7a00 55%, #e62000 90%);
+            background-size: 100% 260%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            animation: flame-glow 1.2s ease-in-out infinite alternate,
+                       flame-rise 2.6s ease-in-out infinite alternate;
+        }
+    }
+    @keyframes flame-glow {
+        from { filter: drop-shadow(0 0 3px rgba(255,110,0,.6)) drop-shadow(0 0 9px rgba(255,180,40,.35)); }
+        to   { filter: drop-shadow(0 0 7px rgba(255,120,0,.95)) drop-shadow(0 0 16px rgba(255,214,64,.65)); }
+    }
+    @keyframes flame-rise {
+        from { background-position: 0% 12%; }
+        to   { background-position: 0% 88%; }
+    }
+
+    /* ===== Мобильная раскладка строки настроения ===== */
+    @media (max-width: 600px) {
+        body { padding-bottom: 150px; }
+        #ticker-wrap { height: auto; flex-wrap: wrap; padding: 2px 6px 6px; }
+        #ticker-label { display: none; }
+        #ticker-window { flex: 1 1 100%; order: 1; }
+        #mood-btns { flex: 1 1 100%; order: 2; justify-content: center;
+                     flex-wrap: wrap; gap: 10px; padding: 6px 0 2px; }
+        #mood-total { flex: 1 1 100%; order: 3; border-left: none;
+                      border-top: 1px solid #e4e4e8; max-width: none;
+                      padding: 4px 6px 0; text-align: center; }
+        .mood-btn { font-size: 22px; padding: 8px 12px; }
+    }
 </style>
+</head>
+<body>
 <!-- Yandex.Metrika counter -->
 <script type="text/javascript">
     (function(m,e,t,r,i,k,a){
@@ -335,8 +363,7 @@
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/114975402" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
 <!-- /Yandex.Metrika counter -->
-</head>
-<body>
+
 
 <!-- Погодная строка сверху -->
 <div id="wx-ticker">
@@ -412,18 +439,19 @@
         <a id="vk-btn" href="https://vk.ru/djradio" target="_blank" rel="noopener">Мы в ВКонтакте</a>
     </div>
 
+
+<div id="share-row">
+    <a class="share-btn" id="sh-vk" href="#" target="_blank" rel="noopener">ВКонтакте</a>
+    <a class="share-btn" id="sh-max" href="#" target="_blank" rel="noopener">МАКС</a>
+    <a class="share-btn" id="sh-tg" href="#" target="_blank" rel="noopener">Telegram</a>
+    <a class="share-btn" id="sh-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+    <button class="share-btn share-copy" id="sh-copy" type="button">Скопировать ссылку</button>
 </div>
+<div id="copy-toast">Скопировано!</div>
 
-<!-- Пламенный слоган -->
-<div class="fire-slogan">DJRADIO ® — с нами ты обретаешь смысл</div>
+<div id="flame-slogan">DJRADIO &reg; &mdash; с нами ты обретаешь смысл.</div>
 
-    <div id="share-wrap">
-        <a class="share-btn" id="share-vk" href="#" target="_blank" rel="noopener">ВКонтакте</a>
-        <a class="share-btn" id="share-tg" href="#" target="_blank" rel="noopener">Telegram</a>
-        <a class="share-btn" id="share-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
-        <button class="share-btn" id="share-copy" type="button">Скопировать ссылку</button>
-    </div>
-
+</div>
 <!-- Строка настроения внизу -->
 <div id="ticker-wrap">
     <div id="ticker-label">ВСЕЛЕННАЯ</div>
@@ -437,9 +465,10 @@
         <button class="mood-btn" data-e="❄️" title="Морозно">❄️</button>
         <button class="mood-btn" data-e="🎉" title="Праздник">🎉</button>
         <button class="mood-btn" data-e="❤️" title="Люблю">❤️</button>
-        <button class="mood-btn" data-e="👏" title="Аплодисменты">👏</button>
+        <button class="mood-btn" data-e="👏" title="Браво">👏</button>
         <button class="mood-btn" data-e="🎧" title="Музыка">🎧</button>
         <button class="mood-btn" data-e="💃" title="Танцую">💃</button>
+    
     </div>
 </div>
 
@@ -1009,27 +1038,53 @@ function moonInfo(){
 })();
 </script>
 
-/* ===== ПОДЕЛИТЬСЯ ===== */
+
+<script>
 (function(){
-    var url = location.href.split('#')[0];
-    var text = 'DJ RADIO RUSSIA — слушай прямой эфир!';
-    function set(id, href){ var el = document.getElementById(id); if (el) el.href = href; }
-    set('share-vk', 'https://vk.com/share.php?url=' + encodeURIComponent(url) + '&title=' + encodeURIComponent(text));
-    set('share-tg', 'https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text));
-    set('share-wa', 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url));
-    var copy = document.getElementById('share-copy');
-    if (copy) copy.addEventListener('click', function(){
-        function ok(){ copy.textContent = 'Скопировано!'; setTimeout(function(){ copy.textContent = 'Скопировать ссылку'; }, 2000); }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).then(ok, function(){ fallback(); });
-        } else { fallback(); }
-        function fallback(){
-            var ta = document.createElement('textarea');
-            ta.value = url; document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); ok(); } catch(e){}
-            document.body.removeChild(ta);
-        }
-    });
+  var TITLE = 'DJ RADIO RUSSIA — слушай прямой эфир';
+
+  function curUrl(){ return location.href; }
+
+  function setShare(){
+    var u = encodeURIComponent(curUrl());
+    var t = encodeURIComponent(TITLE);
+    var vk = document.getElementById('sh-vk');
+    var mx = document.getElementById('sh-max');
+    var tg = document.getElementById('sh-tg');
+    var wa = document.getElementById('sh-wa');
+    if (vk) vk.href = 'https://vk.com/share.php?url=' + u + '&title=' + t;
+    if (mx) mx.href = 'https://max.ru/:share?text=' + encodeURIComponent(TITLE + ' — ' + curUrl());
+    if (tg) tg.href = 'https://t.me/share/url?url=' + u + '&text=' + t;
+    if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(TITLE + ' — ' + curUrl());
+  }
+  setShare();
+
+  var toast = document.getElementById('copy-toast');
+  function showToast(){
+    toast.classList.add('show');
+    setTimeout(function(){ toast.classList.remove('show'); }, 1800);
+  }
+  function fallbackCopy(link){
+    var ta = document.createElement('textarea');
+    ta.value = link;
+    ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    ta.remove();
+    showToast();
+  }
+  var copyBtn = document.getElementById('sh-copy');
+  copyBtn.addEventListener('click', function(){
+    var link = curUrl();
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link); });
+    } else {
+      fallbackCopy(link);
+    }
+  });
 })();
+</script>
+
 </body>
 </html>
