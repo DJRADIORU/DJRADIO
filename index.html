@@ -1,0 +1,933 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DJ RADIO RUSSIA — прямой эфир</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        min-height: 100vh;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: #f7f7f8;
+        color: #2a2a2e;
+        padding: 44px 16px 60px;
+    }
+
+    .wrap { max-width: 600px; margin: 0 auto; }
+
+    /* Шапка: логотип дышит */
+    header { text-align: center; margin-bottom: 10px; }
+    header img {
+        max-width: 300px; width: 100%; height: auto;
+        margin: 0 auto; display: block;
+        animation: breathe 5s ease-in-out infinite;
+    }
+    @keyframes breathe {
+        0%, 100% { transform: scale(1);    filter: drop-shadow(0 0 0 rgba(212,42,30,0)); }
+        50%      { transform: scale(1.03); filter: drop-shadow(0 8px 20px rgba(212,42,30,.25)); }
+    }
+    .slogan {
+        margin-top: 2px; color: #7a7a80; font-size: 12px;
+        letter-spacing: .12em; text-transform: uppercase;
+    }
+
+    /* Панель сна */
+    #sleep-overlay {
+        display: none; text-align: center; padding: 22px 18px;
+        border: 1px solid #e4e4e8; border-radius: 16px;
+        background: #fffdf5; margin-bottom: 18px;
+        max-width: 560px; margin-left: auto; margin-right: auto;
+    }
+    #sleep-icon { font-size: 36px; color: #b98a2e; }
+    #sleep-title {
+        font-size: 21px; font-weight: bold; letter-spacing: .2em;
+        color: #d42a1e; margin-top: 8px;
+    }
+    #sleep-text { margin-top: 6px; color: #7a7a80; font-size: 14px; }
+
+    /* Плеер */
+    .station {
+        max-width: 560px; width: 100%; margin: 0 auto 18px;
+        background: #fdf3e7; border: 1px solid #e8cfae;
+        border-radius: 24px; padding: 28px 32px; text-align: center;
+        box-shadow: 0 12px 40px rgba(120, 70, 20, 0.12);
+    }
+    .badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-size: 0.8em; letter-spacing: 2px; text-transform: uppercase;
+        color: #c96a1e; border: 1px solid #e0aa6a; background: #fff;
+        border-radius: 999px; padding: 6px 16px; margin-bottom: 16px;
+    }
+    .dot {
+        width: 9px; height: 9px; border-radius: 50%;
+        background: #d42a1e; animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+        0%   { box-shadow: 0 0 0 0 rgba(212, 42, 30, 0.7); }
+        70%  { box-shadow: 0 0 0 10px rgba(212, 42, 30, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(212, 42, 30, 0); }
+    }
+    .station h1 { font-size: 2em; color: #c96a1e; letter-spacing: 1px; margin-bottom: 6px; }
+    .tagline { color: #a08a70; margin-bottom: 22px; font-size: 1em; }
+    .now-playing {
+        background: #f6e7d2; border-radius: 14px; padding: 14px 20px;
+        margin-bottom: 20px; min-height: 54px;
+    }
+    #track {
+        font-weight: bold; color: #8a5a1e; font-size: 1.05em;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #listeners { font-size: 0.85em; color: #a08a70; margin-top: 4px; }
+    audio { width: 100%; margin-bottom: 10px; }
+    audio::-webkit-media-controls-panel { background: #efe0c8; }
+
+    /* Карточки */
+    .card {
+        background: #ffffff; border: 1px solid #e4e4e8; border-radius: 16px;
+        padding: 18px; margin: 0 auto 18px; max-width: 560px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.05);
+    }
+    .card h2 {
+        font-size: 14px; letter-spacing: .18em; text-transform: uppercase;
+        color: #d42a1e; margin-bottom: 12px;
+    }
+
+    /* Народный календарь: праздничная рамка */
+    .card.folk {
+        border: 2px solid #d42a1e; background: #fffaf2;
+        box-shadow: 0 6px 22px rgba(212,42,30,.10);
+    }
+    #folk-date { font-weight: bold; font-size: 18px; margin-bottom: 10px; }
+
+    /* Рамочки-блоки */
+    .box {
+        border: 1px solid #e8d9c2; border-left: 4px solid #d42a1e;
+        border-radius: 10px; background: #fffdf8;
+        padding: 10px 14px; margin-bottom: 10px;
+    }
+    .box-label {
+        display: block; font-size: 11px; letter-spacing: .18em;
+        text-transform: uppercase; color: #c96a1e; font-weight: bold;
+        margin-bottom: 4px;
+    }
+    .box-warn { border-left-color: #c9762e; background: #fff8ef; }
+    .box-warn #horo-dont { color: #a33; }
+    #folk-sign { color: #a05a2c; }
+    .box-luck { border-left-color: #3a8a4e; background: #f4fbf5; }
+    .box-luck #horo-luck { color: #2c6e3d; font-weight: bold; }
+    .box-moon { border-left-color: #6a5acd; background: #f7f6ff; }
+    .box-moon #horo-moon { color: #4a3fa5; font-size: 14px; }
+    .box-tip { border-left-color: #b98a2e; background: #fffdf5; }
+    .box-tip #horo-tip { font-size: 14px; }
+
+    #folk-names { font-size: 14px; color: #2a2a2e; }
+    #folk-names b { color: #d42a1e; }
+    #folk-sign { font-size: 14px; font-style: italic; }
+
+    /* Астро: кнопки знаков */
+    #sign-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; justify-content: center; }
+    .sgn {
+        border: 1px solid #e4c9a8; background: #fff; color: #8a5a1e;
+        border-radius: 999px; padding: 5px 10px; font-size: 13px;
+        cursor: pointer; font-family: inherit;
+    }
+    .sgn:hover { border-color: #c96a1e; }
+    .sgn.active { background: #d42a1e; border-color: #d42a1e; color: #fff; font-weight: bold; }
+    #horo-sign { font-weight: bold; font-size: 17px; margin-bottom: 8px; }
+    #horo-theme { font-size: 14px; }
+
+    /* Часы */
+    #clock-card {
+        max-width: 560px; margin: 0 auto 18px; text-align: center;
+        padding: 22px 18px; background: #fff;
+        border: 1px solid #e4e4e8; border-radius: 16px;
+        box-shadow: 0 2px 10px rgba(0,0,0,.05);
+    }
+    #clock-time {
+        font-size: 52px; font-weight: bold; letter-spacing: 2px;
+        color: #2a2a2e; font-variant-numeric: tabular-nums;
+    }
+    #clock-date { margin-top: 4px; color: #7a7a80; font-size: 15px; }
+    #clock-zone {
+        margin-top: 8px; color: #d42a1e; font-size: 11px;
+        letter-spacing: .25em; text-transform: uppercase; font-weight: bold;
+    }
+
+    /* Отсчёт */
+    #universe-countdown {
+        max-width: 560px; margin: 0 auto 18px; text-align: center;
+        padding: 18px; border: 2px solid #d42a1e; border-radius: 16px;
+        background: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,.05);
+    }
+    #uc-label {
+        font-size: 12px; letter-spacing: .22em; color: #d42a1e;
+        text-transform: uppercase; font-weight: bold;
+    }
+    #uc-timer {
+        margin-top: 8px; font-size: 28px; font-weight: bold;
+        color: #2a2a2e; font-variant-numeric: tabular-nums;
+    }
+
+    /* Кнопка ВК */
+    #vk-btn-wrap { display: flex; justify-content: center; margin: 6px 0 8px; }
+    #vk-btn {
+        display: inline-block; padding: 11px 26px;
+        border: 1.5px solid #d42a1e; border-radius: 10px;
+        background: #fff; color: #d42a1e; font-weight: bold;
+        letter-spacing: .08em; text-decoration: none;
+        font-size: 14px; transition: .2s;
+    }
+    #vk-btn:hover { background: #d42a1e; color: #fff; }
+
+    /* Погодная строка сверху */
+    #wx-ticker {
+        position: fixed; top: 0; left: 0; right: 0; height: 34px;
+        z-index: 9999; display: flex; align-items: center;
+        background: #fff; border-bottom: 2px solid #d42a1e;
+    }
+    #wx-label {
+        flex: 0 0 auto; padding: 0 12px; color: #d42a1e; font-size: 11px;
+        letter-spacing: .22em; border-right: 1px solid #e4e4e8;
+        height: 100%; display: flex; align-items: center; font-weight: bold;
+    }
+    #wx-window { flex: 1; overflow: hidden; white-space: nowrap; }
+    #wx-line {
+        display: inline-block; white-space: nowrap; color: #2a2a2e;
+        font-size: 14px; padding-left: 100%;
+        animation: wx-scroll 60s linear infinite;
+    }
+    @keyframes wx-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+    /* Строка настроения внизу */
+    #ticker-wrap {
+        position: fixed; bottom: 0; left: 0; right: 0; height: 36px;
+        z-index: 9999; display: flex; align-items: center;
+        background: #ffffff; border-top: 2px solid #d42a1e;
+    }
+    #ticker-label {
+        flex: 0 0 auto; padding: 0 12px; color: #d42a1e; font-size: 11px;
+        letter-spacing: .22em; border-right: 1px solid #e4e4e8;
+        height: 100%; display: flex; align-items: center; font-weight: bold;
+    }
+    #ticker-window { flex: 1; overflow: hidden; white-space: nowrap; }
+    #ticker-line {
+        display: inline-block; white-space: nowrap; color: #2a2a2e;
+        font-size: 14px; padding-left: 100%;
+        animation: ticker-scroll 70s linear infinite;
+    }
+    @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+    /* Счётчик настроения справа */
+    #mood-total {
+        flex: 0 0 auto; padding: 0 10px; font-size: 13px; font-weight: bold;
+        color: #d42a1e; border-left: 1px solid #e4e4e8;
+        white-space: nowrap; max-width: 40vw; overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Смайлики */
+    #mood-btns { flex: 0 0 auto; display: flex; gap: 2px; padding: 0 6px; }
+    .mood-btn {
+        background: #fff; border: 1px solid #e4e4e8; border-radius: 8px;
+        font-size: 15px; padding: 3px 5px; cursor: pointer; line-height: 1;
+        transition: transform .15s;
+    }
+    .mood-btn:hover { transform: scale(1.2); border-color: #d42a1e; }
+
+    /* Искры фейерверка */
+    .spark {
+        position: fixed; width: 8px; height: 8px; border-radius: 50%;
+        pointer-events: none; z-index: 10001;
+        animation: spark .8s ease-out forwards;
+    }
+    @keyframes spark {
+        from { transform: translate(0,0) scale(1); opacity: 1; }
+        to   { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; }
+    }
+
+    /* Боковые картинки: плавают */
+    .side-img{
+        border-radius:14px; border:1px solid #e4e4e8; background:#f6e7d2;
+        box-shadow:0 8px 24px rgba(0,0,0,.18);
+        opacity:0; transition:opacity .4s;
+        width:200px; height:200px; object-fit:cover; display:none;
+        position:fixed; top:50%; transform:translateY(-50%);
+        animation: bob 4s ease-in-out infinite alternate;
+    }
+    #side-right{ animation-delay: 2s; }
+    @keyframes bob { from { margin-top: -12px; } to { margin-top: 12px; } }
+    #side-left{left:24px;}
+    #side-right{right:24px;}
+    #side-row{display:none;}
+    @media (min-width:1150px){
+        #side-row{display:contents;}
+        .side-img{display:block;}
+    }
+    @media (max-width:1149px){
+        #side-row{display:flex;justify-content:center;gap:12px;margin:10px auto 14px;}
+        #side-row .side-img{position:static;transform:none;display:block;width:150px;height:150px;}
+    }
+</style>
+</head>
+<body>
+
+<!-- Погодная строка сверху -->
+<div id="wx-ticker">
+    <div id="wx-label">ПОГОДА РОССИИ</div>
+    <div id="wx-window"><div id="wx-line">Узнаём погоду…</div></div>
+</div>
+
+<div class="wrap">
+
+    <header>
+        <img src="side5.jpg" alt="DJ RADIO RUSSIA — 20 лет"
+             onerror="if(!this.dataset.alt){this.dataset.alt=1;this.src='side5.jpg.jpg';}else{this.style.display='none';}">
+        <div class="slogan">Другая вселенная · 20 лет в эфире</div>
+    </header>
+
+    <!-- Боковые картинки -->
+    <div id="side-row">
+        <img class="side-img" id="side-left"  alt="DJ Radio Russia">
+        <img class="side-img" id="side-right" alt="DJ Radio Russia">
+    </div>
+
+    <div id="sleep-overlay">
+        <div id="sleep-icon">☾</div>
+        <div id="sleep-title">РАДИО СПИТ</div>
+        <div id="sleep-text">Оно проснётся вместе с солнцем</div>
+    </div>
+
+    <div class="station">
+        <div class="badge"><span class="dot"></span> в эфире</div>
+        <h1>DJ RADIO RUSSIA</h1>
+        <p class="tagline">Прямой эфир — жми Play и слушай</p>
+
+        <div class="now-playing">
+            <p id="track">Прямой эфир — DJ RADIO RUSSIA</p>
+            <p id="listeners"></p>
+        </div>
+
+        <audio controls preload="none" id="player">
+            <source src="https://djradioru.duckdns.org/djradio" type="audio/mpeg">
+        </audio>
+    </div>
+
+    <div class="card folk">
+        <h2>Народный календарь</h2>
+        <div id="folk-date"></div>
+        <div class="box"><span class="box-label">Именины</span><div id="folk-names"></div></div>
+        <div class="box box-warn"><span class="box-label">Народная примета</span><div id="folk-sign"></div></div>
+    </div>
+
+    <div class="card">
+        <h2>Астро-прогноз на сегодня</h2>
+        <div id="sign-btns"></div>
+        <div id="horo-sign"></div>
+        <div class="box"><span class="box-label">Что принесёт день</span><div id="horo-theme"></div></div>
+        <div class="box box-warn"><span class="box-label">Чего не стоит</span><div id="horo-dont"></div></div>
+        <div class="box box-luck"><span class="box-label">Удача дня</span><div id="horo-luck"></div></div>
+        <div class="box box-moon"><span class="box-label">Луна сегодня</span><div id="horo-moon"></div></div>
+        <div class="box box-tip"><span class="box-label">Совет дня</span><div id="horo-tip"></div></div>
+    </div>
+
+    <div id="clock-card">
+        <div id="clock-time">--:--:--</div>
+        <div id="clock-date"></div>
+        <div id="clock-zone">ВРЕМЯ МОСКОВСКОЕ</div>
+    </div>
+
+    <div id="universe-countdown">
+        <div id="uc-label">…</div>
+        <div id="uc-timer">…</div>
+    </div>
+
+    <div id="vk-btn-wrap">
+        <a id="vk-btn" href="https://vk.ru/djradio" target="_blank" rel="noopener">Мы в ВКонтакте</a>
+    </div>
+
+</div>
+<!-- Строка настроения внизу -->
+<div id="ticker-wrap">
+    <div id="ticker-label">ВСЕЛЕННАЯ</div>
+    <div id="ticker-window"><div id="ticker-line">Загружаем народный календарь…</div></div>
+    <div id="mood-total"></div>
+    <div id="mood-btns">
+        <button class="mood-btn" data-e="🔥" title="Жарко">🔥</button>
+        <button class="mood-btn" data-e="😍" title="Восторг">😍</button>
+        <button class="mood-btn" data-e="😂" title="Смешно">😂</button>
+        <button class="mood-btn" data-e="👍" title="Класс">👍</button>
+        <button class="mood-btn" data-e="❄️" title="Морозно">❄️</button>
+        <button class="mood-btn" data-e="🎉" title="Праздник">🎉</button>
+    </div>
+</div>
+
+<script>
+/* ===== ПЛЕЕР ===== */
+var STATUS = 'https://djradioru.duckdns.org/status-json.xsl';
+
+function updateInfo() {
+    fetch(STATUS)
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var s = data.icestats.source;
+        var src = Array.isArray(s) ? s.find(function(x){ return x.mount === '/djradio'; }) : s;
+        if (src) {
+            document.getElementById('track').textContent =
+                '♪ ' + (src.title || 'В эфире — DJ RADIO RUSSIA');
+            document.getElementById('listeners').textContent =
+                'Слушают сейчас: ' + (src.listeners || 0);
+        }
+      })
+      .catch(function(){});
+}
+updateInfo();
+setInterval(updateInfo, 10000);
+</script>
+
+<script>
+/* ===== ЧАСЫ И ПОГОДА ===== */
+(function(){
+  var t = document.getElementById('clock-time');
+  var d = document.getElementById('clock-date');
+  var tf = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  var df = new Intl.DateTimeFormat('ru-RU', {timeZone:'Europe/Moscow', weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  function tickClock(){ var n = new Date(); t.textContent = tf.format(n); d.textContent = df.format(n); }
+  tickClock(); setInterval(tickClock, 1000);
+
+  var CITIES = [
+    {name:'Брянск',         lat:53.24, lon:34.36},
+    {name:'Москва',         lat:55.75, lon:37.62},
+    {name:'Санкт-Петербург',lat:59.94, lon:30.31},
+    {name:'Калининград',    lat:54.71, lon:20.51},
+    {name:'Сочи',           lat:43.58, lon:39.72},
+    {name:'Казань',         lat:55.79, lon:49.11},
+    {name:'Екатеринбург',   lat:56.84, lon:60.61},
+    {name:'Новосибирск',    lat:55.03, lon:82.92},
+    {name:'Владивосток',    lat:43.12, lon:131.89}
+  ];
+  var WX = {0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌦️',
+            61:'🌧️',63:'🌧️',65:'🌧️',66:'🌧️',67:'🌧️',71:'🌨️',73:'🌨️',75:'🌨️',77:'🌨️',
+            80:'🌦️',81:'🌧️',82:'🌧️',85:'🌨️',86:'🌨️',95:'⛈️',96:'⛈️',99:'⛈️'};
+  function loadWeather(){
+    var lats = CITIES.map(function(c){ return c.lat; }).join(',');
+    var lons = CITIES.map(function(c){ return c.lon; }).join(',');
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lats + '&longitude=' + lons + '&current=temperature_2m,weather_code')
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var arr = Array.isArray(data) ? data : [data];
+        var parts = arr.map(function(w, i){
+          var tp = Math.round(w.current.temperature_2m);
+          var ic = WX[w.current.weather_code] || '🌡️';
+          return ic + ' ' + CITIES[i].name + ' ' + (tp > 0 ? '+' : '') + tp + '°';
+        });
+        document.getElementById('wx-line').textContent = parts.join('  •  ') + '  •  ';
+      })
+      .catch(function(){ document.getElementById('wx-line').textContent = 'Погода временно недоступна'; });
+  }
+  loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
+})();
+</script>
+
+<script>
+/* ===== НАРОДНЫЙ КАЛЕНДАРЬ НА ВЕСЬ ГОД ===== */
+var FOLK = {
+  1: {
+    1:  {names:'Илья, Григорий', sign:'Новый год: «Как встретишь — так и проведёшь».'},
+    6:  {names:'Евдокия', sign:'Рождественский сочельник: до первой звезды не ели, готовили сочиво и кутью.'},
+    7:  {sign:'Рождество Христово: колядовали, носили звезду и славили Христа.'},
+    13: {names:'Маланья', sign:'Маланьин вечер — «щедрый вечер»: ряженые, песни, щедрование.'},
+    14: {names:'Василий', sign:'Старый Новый год, Васильев вечер: «Снег на Васильев вечер — к урожаю».'},
+    18: {sign:'Крещенский сочельник: освещали воду, проруби называли иорданями.'},
+    19: {sign:'Крещение Господне: «Крещенский мороз» — самая крепкая стужа в году.'},
+    23: {names:'Григорий', sign:'Григорий-летоуказатель: каков этот день — такова весна.'},
+    25: {names:'Татьяна', sign:'Татьянин день: в старину пекли каравай-солнце, а теперь — студенческий праздник.'},
+    29: {names:'Пётр', sign:'Пётр-полукорм: зима перешла свою середину.'},
+    31: {names:'Афанасий', sign:'Афанасий-ломонос: «на Афанасия береги нос» — ждут крепких морозов.'}
+  },
+  2: {
+    4:  {names:'Тимофей', sign:'Тимофей-полузимник: зима перешла свою середину.'},
+    6:  {names:'Ксения', sign:'Аксинья-полухлебница: глядели в амбар — половину хлеба изжито.'},
+    10: {names:'Ефрем', sign:'Ефремов день: по поверью, домовой по двору балуется — крупу по ночам сыплет.'},
+    14: {names:'Трифон', sign:'Трифон-городок: мышиный день — норы забивали травой.'},
+    15: {names:'Симеон, Анна', sign:'Сретение: «зима с летом встретилась».'},
+    18: {names:'Агафья', sign:'Агафья-коровница: коровам заговаривали вымя.'},
+    23: {names:'Прохор', sign:'Прохор-весновей: с Прохора потеплело — весна стучится.'},
+    24: {names:'Влас', sign:'Власьев день — скотий бог: скоту дали отдых и приправу к корму.'}
+  },
+  3: {
+    5:  {names:'Лев', sign:'Лев Катанский: «Лев на реке каток разбил» — весна вступает в силу.'},
+    9:  {names:'Иван', sign:'Иванов день: перелётные птицы возвращаются — весна подступила.'},
+    13: {names:'Василий', sign:'Василий-капельник: с крыш капает — весна в лаптях пришла.'},
+    14: {names:'Евдокия', sign:'Евдокия-плющиха: снег становится плющкой — начало весны по старому счёту.'},
+    17: {names:'Герасим', sign:'Герасим-грачевник: грачи вернулись — весна ранняя.'},
+    22: {sign:'Сороки — день сорока святых: пекут жаворонков из теста и зазывают весну.'},
+    30: {names:'Алексей', sign:'Алексей Тёплый: «Алексей — с гор потоки», вода бежит ручьями.'}
+  },
+  4: {
+    1:  {names:'Дарья', sign:'Дарья — грязеплавка: снега тают, дороги «плавятся».'},
+    7:  {sign:'Благовещение: птиц не трогают, больших дел не затевают.'},
+    9:  {names:'Матрёна', sign:'Матрёна-полурепница: репу и рассаду готовили.'},
+    14: {names:'Мария', sign:'Марья — зажги снега: снега уходят под воду.'},
+    19: {names:'Евтихий', sign:'Евтихий-тихий: тихий день — к урожаю яровых.'},
+    20: {names:'Акулина', sign:'Акулина-гречница: «гречиху сей, не бывай в ссорах».'},
+    21: {names:'Родион', sign:'Родионы-ледолом: реки вскрываются, идёт ледоход.'},
+    24: {names:'Антип', sign:'Антип-водогон: если вода не пошла — к плохому лету.'},
+    28: {names:'Пуд', sign:'Пудов день — пчелиный праздник: пчёл выгоняли на луга.'},
+    29: {names:'Ирина', sign:'Ирина-рассадница: рассаду высаживают в грунт.'},
+    30: {names:'Зосим', sign:'Зосим-пчельник: пчёл встречают, ульи осматривают.'}
+  },
+  5: {
+    1:  {names:'Кузьма', sign:'Кузьма-огородник: сеют морковь и свёклу.'},
+    2:  {names:'Иван', sign:'Иван-ветрогон: то тепло, то холодно — весна с ветром спорит.'},
+    6:  {names:'Егор (Георгий)', sign:'Егорий Вешний: скот впервые выгоняют на пастбище.'},
+    8:  {names:'Марк', sign:'Марк-ключник: на Марка соловьи запевают.'},
+    14: {names:'Еремей', sign:'Еремей-запашник: пахота в разгаре — каждая борозда дорога.'},
+    15: {names:'Борис, Глеб', sign:'Борис и Глеб — соловьиный день: соловьи запевают.'},
+    19: {names:'Иов', sign:'Иов-горошник: сеют горох и огурцы.'},
+    22: {names:'Николай', sign:'Никола Вешний: трава идёт в рост, скот на пастбищах.'},
+    24: {names:'Мокий', sign:'Мокий мокрый: мокро в этот день — всё лето мокро.'},
+    27: {names:'Исидор', sign:'Исидоров день: готовят огуречные грядки.'},
+    29: {names:'Федот', sign:'Федот-ржаник: рожь выходит в трубку.'}
+  },
+  6: {
+    1:  {names:'Иван', sign:'Иван-долгий: ночи на самые короткие.'},
+    3:  {names:'Елена', sign:'Елена-льняница: сеют лён.'},
+    5:  {names:'Лев', sign:'Левон-огуречник: огурцы сеют окончательно.'},
+    12: {names:'Исаакий', sign:'Исаакий-змеиный: змеи выползают на солнце — в траве осторожно.'},
+    21: {names:'Фёдор', sign:'Фёдор-гроза: грозовой день — «лето с грозой, урожай с росой».'},
+    22: {names:'Кирилл', sign:'Кирилл-солнцеворот: самый длинный день в году — с Кирилла на осень поворот.'}
+  },
+  7: {
+    6:  {names:'Аграфена', sign:'Аграфена-купальница: заготавливают веники, моются в бане перед Купалой.'},
+    7:  {names:'Иван', sign:'Иван Купала: травы набирают силу, вода принимает красоту.'},
+    10: {names:'Самсон', sign:'Самсон-сеногней: дождь в этот день — семь недель дождей.'},
+    12: {names:'Пётр, Павел', sign:'Петров день: лето в полном ходу, сенокос закругляют.'},
+    21: {sign:'Казанская летняя: в старину с Казанской начинали жатву яровых.'},
+    28: {names:'Владимир', sign:'Владимир — «красное солнышко»: жары в самом разгаре.'},
+    31: {names:'Иван', sign:'Иван Постный: жатва на подходе.'}
+  },
+  8: {
+    1:  {names:'Макрена', sign:'Макрида-мокрая: мокро в Макриду — осень мокрая.'},
+    2:  {names:'Илья', sign:'Ильин день: с Ильи лето поворачивает к осени.'},
+    5:  {names:'Трофим', sign:'Трофим-бессонник: жнецы работают без сна — жатва в разгаре.'},
+    9:  {names:'Пантелеймон', sign:'Пантелей-целитель: травы набирают полную силу — заготавливают на зиму.'},
+    14: {names:'Макарий', sign:'Медовый Спас: первый Спас — освящают мёд.'},
+    19: {sign:'Яблочный Спас: освящают яблоки и плоды — «второй Спас — всему час».'},
+    21: {names:'Мирон', sign:'Мирон-ветрогон: буран в этот день — к крепкому зерну.'},
+    27: {names:'Михей', sign:'Михей-ветроразгон: тихий день — тихая и осень.'},
+    28: {sign:'Успение Богородицы: жатва закончена — «Успение — последний сноп».'},
+    29: {sign:'Ореховый (Хлебный) Спас: третий Спас — орехи и новый хлеб на стол.'},
+    31: {names:'Флор, Лавр', sign:'Флор и Лавр — лошадиный праздник: лошадей купали и не работали.'}
+  },
+  9: {
+    5:  {names:'Луп', sign:'Луп-брусничник: брусника поспела, первые заморозки.'},
+    7:  {names:'Тит', sign:'Тит-грибник: «Тит последний гриб растит».'},
+    11: {names:'Иван', sign:'Иван Постный: лето с осенью встречается.'},
+    14: {names:'Семён', sign:'Семён-летопроводец: лето провожают.'},
+    16: {names:'Домна', sign:'Домнов день: в доме наводят порядок, старьё — прочь.'},
+    19: {names:'Михаил', sign:'Михайлов день малый: в старину не работали, ходили в гости.'},
+    20: {names:'Созонт', sign:'Созонт-луковник: лук с грядок убирают.'},
+    21: {sign:'Рождество Богородицы: «Оспожинки» — гулянья по окончании жатвы.'},
+    23: {names:'Павел', sign:'Павел-рябинник: рябина поспела — после первых заморозков слаще.'},
+    24: {names:'Фёдор', sign:'Федорин день: «не выноси сор из избы», рубят капусту.'},
+    27: {sign:'Воздвижение: «кафтан с плеч долой» — осень зиме навстречу.'},
+    28: {names:'Никита', sign:'Никита-гусепролёт: «гусь крыло зиме несёт».'},
+    30: {names:'Вера, Надежда, Любовь, София', sign:'Бабьи именины: все женщины — именинницы.'}
+  },
+  10: {
+    1:  {names:'Арина', sign:'Арина-журавлиный лёт: журавли улетают.'},
+    2:  {names:'Зосим, Трофим', sign:'Зосим и Трофим: пчёл убирают на зимовку.'},
+    8:  {names:'Сергей', sign:'Сергиев день: первый снег в этот день — к доброй зиме.'},
+    9:  {names:'Иван', sign:'Иоанн Богослов: «пивной день» — варили пиво, звали гостей.'},
+    13: {names:'Григорий', sign:'Григорий-осенний: «как Григорий, такова и зима».'},
+    14: {sign:'Покров: до обеда осень, после обеда зима. «Покров — свадебница».'},
+    18: {names:'Пётр, Павел', sign:'Пётр и Павел осенние: смотрели первый лёд на реке.'}
+  },
+  11: {
+    4:  {sign:'Казанская осенняя: «Казанская зиму указывает».'},
+    8:  {names:'Дмитрий', sign:'Дмитриев день: поминали родителей — «Дмитриевы поминки».'},
+    10: {names:'Параскева', sign:'Параскева-Пятница — бабья заступница: праздник прях.'},
+    14: {names:'Кузьма, Дамиан', sign:'Кузьминки: «об курицу поминки» — куриные именины.'},
+    21: {names:'Михаил', sign:'Михайлов день: зима медведя в берлогу укладывает.'},
+    22: {names:'Матрёна', sign:'Матрёна-зимняя: на Матрену первый настоящий мороз.'},
+    24: {names:'Фёдор', sign:'Фёдор Студит: с Фёдора студено, река в мороз встаёт.'},
+    27: {names:'Филипп', sign:'Филиппово заговенье: начинается Рождественский пост.'},
+    29: {names:'Матвей', sign:'Матвей-зимний: на Матвея земля снегом покрывается.'},
+    30: {names:'Григорий', sign:'Григорий зимний: каков этот день — такова зима.'}
+  },
+  12: {
+    1:  {names:'Платон, Роман', sign:'«Платон и Роман зиму заводят» — по погоде судили о всей зиме.'},
+    2:  {names:'Авдей, Варлам', sign:'«Авдей зиму отмыкает» — начинались сильные морозы.'},
+    4:  {sign:'Введение: «зима надевает белую шубу».'},
+    5:  {names:'Прокопий, Михаил', sign:'«Прокопий зиму на река ставит» — заметало дороги.'},
+    7:  {names:'Екатерина, Августа', sign:'Екатерина-санница: катались на санях, гадали о женихах.'},
+    8:  {names:'Климент (Клим), Григорий, Степан', sign:'«Клим мужика на мороз закидывает» — климентьевский холод до Крещения.'},
+    9:  {names:'Юрий (Георгий), Иван', sign:'Юрьев день зимний: главный «дневной» праздник крестьян.'},
+    12: {names:'Парамон', sign:'Парамон-зимний: «на Парамона каков день — такова и зима».'},
+    13: {names:'Андрей', sign:'Андреев день: девицы гадали о суженом.'},
+    14: {names:'Наум, Филарет', sign:'«Наум наставит на ум»: сажали детей за грамоту.'},
+    19: {names:'Николай, Максим', sign:'Никола зимний: пекли никольские пироги.'},
+    21: {names:'Анфиса', sign:'Анфиса-рукодельница: девушки садились за рукоделие.'},
+    22: {names:'Анна, Захария', sign:'Анна зимняя — «тёмные зори»: самый короткий день.'},
+    25: {names:'Спиридон, Ферапонт', sign:'Спиридон-солнцеворот: «солнце на лето, зима на мороз».'},
+    27: {names:'Фирс, Евтихий', sign:'«Фирс — костяй»: стужа расцветала.'},
+    29: {names:'Аггей, Николай', sign:'Аггей — зимний гонец: «Аггей иней сеет».'},
+    31: {names:'Модест, Зоя', sign:'Модест — покровитель скота: щедрая кормушка рогатым.'}
+  }
+};
+var MONTHS_RU = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var POOL_WINTER = [
+  'Воробьи нахохлились — к морозу.','Кошка сворачивается клубком — к холоду.',
+  'Дым из трубы столбом — к морозу.','Дрова горят с треском — к стуже.',
+  'Снег липнет к ногам — к теплу.','Луна в кругу — к снегу.',
+  'Курица на одной ноге стоит — к стуже.','Звёзды блестят ярко — к ясному морозу.',
+  'Туман в низинах — к оттепели.','Закат ярко-красный — к ветру.'
+];
+var POOL_SPRING = [
+  'Грачи гнёзда вьют — к тёплой весне.','Ласточки летают высоко — к доброй погоде.',
+  'Дятел стучит — к ведру.','Кукушка кукует — к теплу.',
+  'Ранняя капель — к урожаю.','Облака плывут высоко — к вёдру.',
+  'Весенний лес шумит — к перемене погоды.','Муравьи строятся в ряд — к ясному дню.'
+];
+var POOL_SUMMER = [
+  'Ласточки низко летают — к дождю.','Роса с вечера на траве — к ясному дню.',
+  'Лягушки квакают громко — к дождю.','Утренний туман — к вёдру.',
+  'Паук ткёт паутину — к хорошей погоде.','Вечерний тёплый ветер — к доброму дню.',
+  'Стрекозы кружат над водой — к погоде без дождя.','Цветы пахнут сильнее обычного — к дождю.'
+];
+var POOL_AUTUMN = [
+  'Гуси высоко летят — к раннему снегу.','Листья с берёзы опали не все — зима будет долгой.',
+  'Паутина летит — к ясной осени.','Гром в сентябре — к тёплой осени.',
+  'Рябина уродилась — к суровой зиме.','Тёплый октябрь — к холодной зиме.',
+  'Птицы летят низко — к холоду.','Дуб укрылся рано — к ранней зиме.'
+];
+(function(){
+  try {
+    var n = new Date();
+    var m = n.getMonth() + 1, dd = n.getDate();
+    var dayOfYear = Math.floor((n - new Date(n.getFullYear(),0,0)) / 864e5);
+    var day = FOLK[m] && FOLK[m][dd];
+    var fn = document.getElementById('folk-names');
+    var fs = document.getElementById('folk-sign');
+    document.getElementById('folk-date').textContent = dd + ' ' + MONTHS_RU[m - 1];
+    var pool = (m===12||m===1||m===2) ? POOL_WINTER : (m<=5 ? POOL_SPRING : (m<=8 ? POOL_SUMMER : POOL_AUTUMN));
+    var poolSign = pool[(dayOfYear + m*7 + dd*3) % pool.length];
+    if (day){
+      fn.innerHTML = day.names ? ('<b>' + day.names + '</b>') : '<b>Праздник дня</b>';
+      fs.textContent = day.sign;
+    } else {
+      fn.innerHTML = 'Обычный день в народном счёте.';
+      fs.textContent = poolSign;
+    }
+  } catch(e){}
+})();
+
+/* ===== АСТРО-ПРОГНОЗ ===== */
+var SIGNS = [
+  {n:'Овен ♈',     f:[21,3],  t:[20,4]},
+  {n:'Телец ♉',    f:[21,4],  t:[20,5]},
+  {n:'Близнецы ♊', f:[21,5],  t:[20,6]},
+  {n:'Рак ♋',      f:[21,6],  t:[22,7]},
+  {n:'Лев ♌',      f:[23,7],  t:[22,8]},
+  {n:'Дева ♍',     f:[23,8],  t:[22,9]},
+  {n:'Весы ♎',     f:[23,9],  t:[22,10]},
+  {n:'Скорпион ♏', f:[23,10], t:[21,11]},
+  {n:'Стрелец ♐',  f:[22,11], t:[21,12]},
+  {n:'Козерог ♑',  f:[22,12], t:[19,1]},
+  {n:'Водолей ♒',  f:[20,1],  t:[18,2]},
+  {n:'Рыбы ♓',     f:[19,2],  t:[20,3]}
+];
+var THEMES = [
+  'День работает на тебя, если не суетиться: дела идут сами, стоит лишь не мешать им.',
+  'Небольшая суматоха с утра — и всё складывается. Не принимай важных решений до обеда.',
+  'День неожиданностей: то, что сорвалось, вернётся в лучшем виде — но не сегодня.',
+  'Энергии чуть меньше обычного — это не слабость, а приглашение делать меньше, но точнее.',
+  'День встреч и случайных знакомств: разговор в очереди может оказаться важнее плана.',
+  'Хороший день для денег и договорённостей: всё, что подпишешь и обсудишь, будет крепким.',
+  'День проверок на терпение: кто-то испытает твой характер — не поддавайся, но и не молчи.',
+  'День ясности: наконец-то станет понятно, куда всё это движется. Решения даются легко.',
+  'День старых связей: позвонит человек из прошлого — или сам вспомнишь о нём. Это к добру.',
+  'День тихих подарков судьбы: мелочь, на которую не рассчитывал, окажется кстати.',
+  'День ритма и движения: чем больше успеешь физически, тем легче будет вечером.',
+  'День вдохновения: неожиданная мысль придёт в самое неожиданное время — запиши её.',
+  'День сбора плодов: то, что сеял месяц назад, начнёт прорастать — поддержи это.',
+  'День мягкой удачи: всё получается, если не форсировать и позволить вещам идти самим.'
+];
+var DONTS = [
+  'Не стоит сегодня одалживать деньги и озвучивать обещания, которые не уверен удержать.',
+  'Не стоит спорить о политике и передвигать мебель: и то, и другое сегодня дороже обойдётся.',
+  'Не стоит начинать ремонт, бросать привычки и вести тяжёлые разговоры — оставь на послезавтра.',
+  'Не стоит сегодня доверять обещаниям на слово: пусть лучше повторят дважды и письменно.',
+  'Не стоит кричать на технику и торопить людей: сломается и то, и другое.',
+  'Не стоит сегодня подписывать важные бумаги не глядя — прочти даже мелкий шрифт.',
+  'Не стоит выяснять отношения в переписке: перечитают иначе, чем ты хотел.',
+  'Не стоит сегодня менять планы в последний момент: расписание дня держится на честном слове.',
+  'Не стоит тратить весь вечер на чужие проблемы: своя забота сегодня важнее.',
+  'Не стоит сегодня садиться за руль раздражённым — дорога не прощает эмоций.',
+  'Не стоит браться за три дела одновременно: выбери одно, оно и вытянет остальные.',
+  'Не стоит сегодня верить приятным обещаниям незнакомцев — особенно в соцсетях.',
+  'Не стоит давать в долг то, что жалко потерять: сегодня деньги уходят быстро.',
+  'Не стоит сегодня спешить с выводами: первое впечатление до вечера поменяется дважды.'
+];
+var ADVICES = [
+  'Начни день с любимой музыки — дальше он подстроится под её ритм.',
+  'Скажи вслух одну правду, которую давно хотел сказать, — день это поддержит.',
+  'Сделай то, что откладываешь больше недели: сегодня оно идёт как по маслу.',
+  'Позвони родителям или старому другу — этот звонок сегодня дороже любых дел.',
+  'Соверши одну маленькую глупость с доброй улыбкой — вселенная любит смелых.',
+  'Убери одно лишнее со своего стола или из головы — место займёт что-то хорошее.',
+  'Сегодня выбирай пешком, а не на машине, чай, а не кофе, разговор, а не переписку.',
+  'Прими решение, которое давно откладывал: сегодня интуиция чётче калькулятора.',
+  'Похвали кого-то вслух — твой день от этого станет длиннее в хорошую сторону.',
+  'Запиши три вещи, за которые благодарен, — и заметишь четвёртую сама собой.',
+  'Один час сегодня проведи без телефона — вселенная наконец вставит свои два слова.',
+  'Сделай паузу перед каждым «да»: сегодняшний день ценит обдуманность.',
+  'Купи себе что-то маленькое и бессмысленно приятное — это сегодня не трата, а ритуал.',
+  'Вечером погляди на небо хотя бы минуту: день хочет, чтобы ты видел его целиком.'
+];
+function moonInfo(){
+  var jd = Date.now()/86400000 + 2440587.5;
+  var synodic = 29.53058867;
+  var phase = ((jd - 2451550.1) % synodic + synodic) % synodic;
+  var frac = phase / synodic;
+  var lday = Math.floor(phase) + 1;
+  var illum = Math.round((1 - Math.cos(2*Math.PI*frac)) / 2 * 100);
+  var name;
+  if (frac < 0.03 || frac > 0.97) name = '🌑 новолуние';
+  else if (frac < 0.22) name = '🌒 растущий серп';
+  else if (frac < 0.28) name = '🌓 первая четверть';
+  else if (frac < 0.47) name = '🌔 растущая луна';
+  else if (frac < 0.53) name = '🌕 полнолуние';
+  else if (frac < 0.72) name = '🌖 убывающая луна';
+  else if (frac < 0.78) name = '🌗 последняя четверть';
+  else name = '🌘 убывающий серп';
+  return name + ' · лунный день ' + lday + ' · света ' + illum + '%';
+}
+(function(){
+  try {
+    var n = new Date();
+    var m = n.getMonth() + 1, dd = n.getDate();
+    var dayOfYear = Math.floor((n - new Date(n.getFullYear(),0,0)) / 864e5);
+
+    var mySign = 9;
+    for (var i = 0; i < SIGNS.length; i++){
+      var s = SIGNS[i];
+      if ((m === s.f[1] && dd >= s.f[0]) || (m === s.t[1] && dd <= s.t[0])){ mySign = i; break; }
+    }
+
+    var btns = document.getElementById('sign-btns');
+    SIGNS.forEach(function(sg, i){
+      var b = document.createElement('button');
+      b.className = 'sgn';
+      b.textContent = sg.n;
+      b.onclick = function(){
+        document.querySelectorAll('.sgn').forEach(function(x){ x.classList.remove('active'); });
+        b.classList.add('active');
+        render(i);
+      };
+      btns.appendChild(b);
+    });
+
+    function render(i){
+      var k = dayOfYear * 12 + i;
+      document.getElementById('horo-sign').textContent =
+        SIGNS[i].n + ' · удача дня: ' + ((k % 9) + 1) + '/9';
+      document.getElementById('horo-theme').textContent =
+        THEMES[(k * 3 + 1) % THEMES.length];
+      document.getElementById('horo-dont').textContent =
+        '⚠ ' + DONTS[(k * 5 + 2) % DONTS.length];
+      document.getElementById('horo-luck').textContent =
+        (k % 2 === 0) ? 'День благоволит смелым шагам.' : 'День благоволит осторожности и доброте.';
+      document.getElementById('horo-moon').textContent = moonInfo();
+      document.getElementById('horo-tip').textContent =
+        '✦ ' + ADVICES[(k * 7 + 5) % ADVICES.length];
+    }
+
+    document.querySelectorAll('.sgn')[mySign].classList.add('active');
+    render(mySign);
+  } catch(e){}
+})();
+</script>
+
+<script>
+/* ===== ОТСЧЁТ И СОН ===== */
+(function(){
+  var el = document.getElementById('uc-timer');
+  var lb = document.getElementById('uc-label');
+  function yearsText(n){
+    var d10 = n % 10, d100 = n % 100;
+    if (d10 === 1 && d100 !== 11) return n + ' ГОД';
+    if (d10 >= 2 && d10 <= 4 && (d100 < 12 || d100 > 14)) return n + ' ГОДА';
+    return n + ' ЛЕТ';
+  }
+  function target(){
+    var now = new Date(), y = now.getFullYear();
+    var bday = new Date(y, 2, 1, 0, 0, 0);
+    var end  = new Date(y, 2, 2, 0, 0, 0);
+    if (now >= bday && now < end) return {mode:'bday', age:y - 2007};
+    if (now < bday) return {mode:'count', t:bday, age:y - 2007};
+    return {mode:'count', t:new Date(y + 1, 2, 1, 0, 0, 0), age:y + 1 - 2007};
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function tick(){
+    var a = target();
+    if (a.mode === 'bday'){
+      lb.textContent = 'ВСЕЛЕННОЙ ИСПОЛНЯЕТСЯ ' + yearsText(a.age);
+      el.textContent = 'С ДНЁМ РОЖДЕНИЯ ВСЕЛЕННОЙ';
+      return;
+    }
+    var dd = a.t - new Date();
+    var days = Math.floor(dd / 864e5);
+    var dateStr = ('0' + a.t.getDate()).slice(-2) + '.' +
+                  ('0' + (a.t.getMonth() + 1)).slice(-2) + '.' + a.t.getFullYear();
+    lb.textContent = dateStr + ' — ВСЕЛЕННОЙ ИСПОЛНИТСЯ ' + yearsText(a.age);
+    el.textContent = days + ' ДНЕЙ ' + pad(Math.floor(dd % 864e5 / 36e5)) + ':' +
+      pad(Math.floor(dd % 36e5 / 6e4)) + ':' + pad(Math.floor(dd % 6e4 / 1e3));
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+(function(){
+  var NIGHT_START = 23, NIGHT_END = 7;
+  var PARTY_DATES = [{m:12,d:31},{m:1,d:1},{m:1,d:7},{m:3,d:1}];
+  var HOLIDAY_TEXT = 'Вселенная не спит этой ночью — праздник! Слушайте и радуйтесь вместе с нами.';
+  var ov = document.getElementById('sleep-overlay');
+  var ti = document.getElementById('sleep-title');
+  var tx = document.getElementById('sleep-text');
+  function moscowHour(){ return (new Date().getUTCHours() + 3) % 24; }
+  function isHoliday(){
+    var n = new Date(), m = n.getUTCMonth() + 1, dd = n.getUTCDate();
+    if (m === 12 && dd === 31 && moscowHour() >= NIGHT_START) return true;
+    if (m === 1  && dd === 1  && moscowHour() <  NIGHT_END)   return true;
+    return PARTY_DATES.some(function(p){ return p.m === m && p.d === dd; });
+  }
+  function update(){
+    var h = moscowHour();
+    var sleeping = (h >= NIGHT_START || h < NIGHT_END) && !isHoliday();
+    if (!sleeping){ ov.style.display = 'none'; return; }
+    ov.style.display = 'block';
+    if (isHoliday()){ ti.textContent = 'ВСЕЛЕННАЯ НЕ СПИТ'; tx.textContent = HOLIDAY_TEXT; return; }
+    if (h >= 5 && h < NIGHT_END){ ti.textContent = 'РАДИО СКОРО ПРОСНЁТСЯ';
+      tx.textContent = 'Солнце уже где-то встаёт. Осталось немного…'; return; }
+    ti.textContent = 'РАДИО СПИТ'; tx.textContent = 'Оно проснётся вместе с солнцем';
+  }
+  update(); setInterval(update, 60000);
+})();
+</script>
+
+<script>
+/* ===== БОКОВЫЕ КАРТИНКИ ===== */
+(function(){
+  var SIDE_IMGS = ['side1.jpg','side2.jpg','side3.jpg','side4.jpg'];
+  var li = document.getElementById('side-left');
+  var ri = document.getElementById('side-right');
+  var iL = 0, iR = 1;
+  function swap(el, file){
+    el.style.opacity = 0;
+    setTimeout(function(){
+      el.onload = function(){ el.style.opacity = 1; };
+      el.onerror = function(){
+        el.onerror = null;
+        if (el.getAttribute('src').indexOf('.jpg.jpg') === -1){
+          el.src = file + '.jpg';
+        }
+      };
+      el.src = file;
+    }, 400);
+  }
+  function show(){
+    swap(li, SIDE_IMGS[iL]);
+    swap(ri, SIDE_IMGS[iR]);
+    iL = (iL + 2) % SIDE_IMGS.length;
+    iR = (iR + 2) % SIDE_IMGS.length;
+  }
+  show();
+  setInterval(show, 15000);
+})();
+</script>
+
+<script>
+/* ===== СТРОКА НАСТРОЕНИЯ ===== */
+(function(){
+  var line = document.getElementById('ticker-line');
+  var EMOJIS = ['🔥','😍','😂','👍','❄️','🎉'];
+  var counts = {};
+  try { counts = JSON.parse(localStorage.getItem('djradio_mood') || '{}') || {}; } catch(e){ counts = {}; }
+  function save(){ try { localStorage.setItem('djradio_mood', JSON.stringify(counts)); } catch(e){} }
+
+  var listenNum = 0;
+  function build(){
+    try {
+      var n = new Date();
+      var m = n.getMonth() + 1, dd = n.getDate();
+      var dayOfYear = Math.floor((n - new Date(n.getFullYear(),0,0)) / 864e5);
+      var day = FOLK[m] && FOLK[m][dd];
+      var mood = EMOJIS.filter(function(e){ return counts[e]; })
+                       .map(function(e){ return e + '×' + counts[e]; }).join('  ');
+      var parts = [];
+      parts.push('Сейчас во вселенной: ' + (listenNum || 1) + ' чел.');
+      if (mood) parts.push('Настроение: ' + mood);
+      if (day) parts.push('📅 ' + dd + ' ' + MONTHS_RU[m-1] + ' · ' + day.sign);
+      var pool = (m===12||m===1||m===2) ? POOL_WINTER : (m<=5 ? POOL_SPRING : (m<=8 ? POOL_SUMMER : POOL_AUTUMN));
+      for (var i = 0; i < 5; i++){
+        parts.push(pool[(dayOfYear*3 + i*5 + m) % pool.length]);
+      }
+      line.textContent = parts.join('   ✦   ') + '   ✦   ';
+      line.style.animation = 'none';
+      void line.offsetWidth;
+      line.style.animation = 'ticker-scroll 70s linear infinite';
+      var tot = EMOJIS.filter(function(e){ return counts[e]; })
+                      .map(function(e){ return e + ' ' + counts[e]; }).join(' · ');
+      document.getElementById('mood-total').textContent = tot || 'вырази настроение';
+    } catch(e){
+      line.textContent = 'Ошибка строки: ' + e.message;
+    }
+  }
+
+  function boom(x, y){
+    var colors = ['#d42a1e','#ffb85c','#ffd9a0','#3a8a4e','#ffb300','#d42a1e'];
+    for (var i = 0; i < 16; i++){
+      var p = document.createElement('span');
+      p.className = 'spark';
+      var a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 90;
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty('--x', (Math.cos(a) * d) + 'px');
+      p.style.setProperty('--y', (Math.sin(a) * d) + 'px');
+      document.body.appendChild(p);
+      setTimeout(function(sp){ return function(){ sp.remove(); }; }(p), 900);
+    }
+  }
+
+  document.querySelectorAll('.mood-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      var e = b.dataset.e;
+      counts[e] = (counts[e] || 0) + 1;
+      save();
+      var r = b.getBoundingClientRect();
+      boom(r.left + r.width/2, r.top);
+      build();
+    });
+  });
+
+  build();
+  setInterval(build, 120000);
+
+  setInterval(function(){
+    fetch('https://djradioru.duckdns.org/status-json.xsl')
+      .then(function(r){ return r.json(); })
+      .then(function(data){
+        var s = data.icestats.source;
+        var src = Array.isArray(s) ? s.find(function(x){ return x.mount === '/djradio'; }) : s;
+        if (src && src.listeners){ listenNum = src.listeners; build(); }
+      })
+      .catch(function(){});
+  }, 30000);
+})();
+</script>
+
+</body>
+</html>
